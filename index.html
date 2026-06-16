@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Loto-Qu&#233;bec &#8212; Product Walkthrough</title>
+<style>
+  :root{
+    --bg:#10141C; --card:#161B24; --elevated:#1E2530; --divider:#28303C;
+    --primary:#2E6FE0; --primaryHover:#2257B8; --primaryMuted:#2E6FE020; --primaryOutline:#2E6FE060;
+    --secondary:#3C47C6; --accentBright:#7FB0FF; --accentBg:#102038; --goldLight:#AFCBFF;
+    --text:#F5F5F7; --textSecondary:#A6A7B3; --textMuted:#6A6B76;
+    --success:#2BA36A; --danger:#E44B4B; --warning:#7FB0FF; --blue:#4C7DF0;
+    --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:radial-gradient(1200px 800px at 50% -10%, #14213a 0%, var(--bg) 55%);
+    color:var(--text); font-family:var(--font);
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden; -webkit-font-smoothing:antialiased;
+  }
+  #stage{position:relative; width:100vw; height:100vh; display:flex; align-items:center; justify-content:center;}
+  .scene{
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:20px;
+    opacity:0; transform:scale(.985) translateY(8px);
+    transition:opacity .6s ease, transform .6s ease; pointer-events:none;
+    padding:28px 32px 56px;
+  }
+  .scene.active{opacity:1; transform:none; pointer-events:auto}
+
+  .caption{ text-align:center; max-width:880px; display:flex; flex-direction:column; align-items:center; gap:5px;
+    opacity:0; transform:translateY(14px); transition:all .6s ease .25s; }
+  .scene.active .caption{opacity:1; transform:none}
+  .caption .eyebrow{font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--primary); font-weight:700;}
+  .caption .line{font-size:18px; font-weight:600; color:var(--text); max-width:820px; line-height:1.4}
+
+  .logo{height:74px; width:auto; display:block}
+
+  /* ---------- Phone ---------- */
+  .phone{ width:322px; height:610px; background:var(--bg); border-radius:40px;
+    border:9px solid #0c0c0c; box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 2px #2a2a2a inset;
+    position:relative; overflow:hidden; display:flex; flex-direction:column; }
+  .phone .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:128px;height:24px;background:#0c0c0c;border-radius:0 0 16px 16px;z-index:30}
+  .statusbar{display:flex;justify-content:space-between;align-items:center;padding:11px 24px 3px;font-size:11px;color:var(--textSecondary);font-weight:600}
+  .screen{flex:1; overflow:hidden; padding:4px 14px 0; position:relative}
+  .tabbar{display:flex;justify-content:space-around;align-items:center;background:var(--card);border-top:1px solid var(--divider);padding:7px 6px 9px}
+  .tabb{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--textMuted);font-size:9px;font-weight:600}
+  .tabb .ti{font-size:15px;line-height:1}
+  .tabb.on{color:var(--primary)}
+
+  /* ---------- Tablet (admin dashboard) ---------- */
+  .tablet{ width:min(960px,93vw); height:min(556px,72vh); background:var(--card); border-radius:18px;
+    border:1px solid var(--divider); box-shadow:0 30px 80px rgba(0,0,0,.55); display:flex; overflow:hidden; }
+  .tablet .side{width:204px; background:#12161e; border-right:1px solid var(--divider); padding:16px 12px; display:flex; flex-direction:column; gap:3px}
+  .tablet .main{flex:1; padding:20px 24px; overflow:hidden; display:flex; flex-direction:column; gap:14px}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:var(--r-md);color:var(--textSecondary);font-size:13px;font-weight:500}
+  .nav-item .ic{width:16px;text-align:center;opacity:.9}
+  .nav-item.on{background:var(--primaryMuted);color:var(--primary);font-weight:700}
+
+  /* ---------- iPad (landscape, dealer) ---------- */
+  .ipad{ width:min(900px,92vw); height:min(540px,72vh); aspect-ratio:4/3; background:#0c0c0c; border-radius:26px;
+    border:13px solid #0c0c0c; box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 2px #242424 inset;
+    position:relative; display:flex; overflow:hidden; }
+  .ipad:before{content:"";position:absolute;top:50%;left:5px;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;background:#222;z-index:30}
+  .ipad-screen{flex:1;background:var(--bg);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+
+  /* ---------- Generic ---------- */
+  .card{background:var(--card);border:1px solid var(--divider);border-radius:var(--r-md);padding:14px}
+  .card.flat{background:var(--elevated)}
+  .card.gold{background:var(--accentBg);border-color:var(--primaryOutline)}
+  .row{display:flex;align-items:center;justify-content:space-between}
+  .muted{color:var(--textSecondary)} .dim{color:var(--textMuted)} .gold{color:var(--primary)}
+  .pos{color:var(--success)} .neg{color:var(--danger)} .cream{color:var(--goldLight)}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px}
+  .pill.gold{background:var(--primaryMuted);color:var(--primary)}
+  .pill.green{background:#2BA36A22;color:var(--success)}
+  .pill.red{background:#E44B4B22;color:var(--danger)}
+  .pill.purple{background:#3C47C622;color:#8d95f0}
+  .pill.warn{background:#7FB0FF22;color:var(--warning)}
+  .pill.blue{background:#4C7DF022;color:var(--blue)}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--primary);color:#1A1A1A;font-weight:700;font-size:14px;border:none;border-radius:var(--r-md);padding:12px;width:100%;cursor:pointer;transition:transform .15s ease, background .15s ease}
+  .btn.ghost{background:transparent;border:1px solid var(--divider);color:var(--text)}
+  .btn.tap{transform:scale(.96);background:var(--primaryHover)}
+  .sec{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--textMuted)}
+  .eyb{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--primary)}
+  .divider{height:1px;background:var(--divider);margin:10px 0}
+  .stat{display:flex;flex-direction:column;gap:2px;align-items:center}
+  .stat .v{font-size:20px;font-weight:800} .stat .l{font-size:10px;color:var(--textMuted);text-transform:uppercase;letter-spacing:.06em}
+  .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#1a2740,#141c2e);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--goldLight);flex:none;border:1px solid #2a3a55}
+  .cursor{position:absolute;width:24px;height:24px;border-radius:50%;background:rgba(247,201,111,.25);border:2px solid var(--primary);z-index:40;transform:translate(-50%,-50%) scale(0);transition:transform .35s ease, top .5s ease, left .5s ease;pointer-events:none}
+  .cursor.show{transform:translate(-50%,-50%) scale(1)}
+  .cursor.click{animation:clickpulse .4s ease}
+  @keyframes clickpulse{0%{box-shadow:0 0 0 0 var(--primaryOutline)}100%{box-shadow:0 0 0 16px transparent}}
+  .rv{opacity:0;transform:translateY(10px);transition:all .5s ease}
+  .scene.active .rv.go{opacity:1;transform:none}
+
+  /* leaderboard rows */
+  .lbrow{display:flex;align-items:center;gap:9px;padding:8px 8px;border-bottom:1px solid var(--divider)}
+  .lbrow:last-child{border-bottom:none}
+  .lbrow.me{background:rgba(212,168,67,.08);border-radius:8px}
+  .medal{width:22px;text-align:center;font-weight:800;font-size:13px}
+  .pbar{height:6px;border-radius:999px;background:var(--elevated);overflow:hidden;margin-top:6px}
+  .pbar>i{display:block;height:100%;background:var(--primary);border-radius:999px}
+
+  /* tables grid */
+  .tables{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .tbl{background:var(--elevated);border:1px solid var(--divider);border-radius:var(--r-md);padding:10px;text-align:center}
+  .tbl .n{font-size:11px;color:var(--textMuted)} .tbl .seats{font-size:18px;font-weight:800;margin-top:1px}
+  .tbl .dlr{font-size:10px;color:var(--primary);margin-top:3px;font-weight:600}
+  .tbl.hot{border-color:var(--primaryOutline);box-shadow:0 0 0 1px var(--primaryOutline)}
+  .tbl.short{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger)}
+
+  /* seat roster (ipad) */
+  .roster{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:hidden}
+  .seat{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--divider);border-radius:10px;padding:8px 10px}
+  .seat .sb{width:24px;height:24px;border-radius:7px;background:var(--elevated);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--text);flex:none}
+  .seat .nm{font-size:13px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .seat .ch{font-size:13px;font-weight:800;color:var(--goldLight);font-variant-numeric:tabular-nums}
+  .seat .x{width:24px;height:24px;border-radius:7px;background:#E44B4B14;border:1px solid #E44B4B55;color:var(--danger);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:none}
+  .seat.empty{opacity:.5} .seat.empty .nm{color:var(--textMuted);font-weight:500}
+  .seat.out{opacity:.45}
+  .split{display:flex;gap:10px;justify-content:center;margin-top:10px}
+  .chip{flex:1;background:var(--elevated);border:1px solid var(--divider);border-radius:var(--r-md);padding:10px;text-align:center}
+  .chip .amt{font-size:20px;font-weight:800;color:var(--accentBright)}
+  .chip .lab{font-size:10px;color:var(--textMuted);margin-top:3px;line-height:1.3}
+
+  /* audit log */
+  .log{display:flex;flex-direction:column;font-size:12.5px}
+  .log .e{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--divider)}
+  .log .e:last-child{border-bottom:none}
+  .log .t{color:var(--textMuted);font-variant-numeric:tabular-nums;width:52px;flex:none}
+  .log .who{color:var(--primary);font-weight:600;width:64px;flex:none}
+  .log .act{color:var(--text);flex:1}
+
+  /* schedule */
+  .pcard{background:var(--card);border:1px solid var(--divider);border-radius:var(--r-md);padding:13px}
+  .schgrid{display:grid;grid-template-columns:64px repeat(4,1fr);gap:6px;font-size:11px}
+  .schgrid .hd{color:var(--textMuted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:4px 2px}
+  .schgrid .day{color:var(--text);font-weight:700;padding:7px 2px}
+  .chipy{background:var(--elevated);border:1px solid var(--divider);border-radius:7px;padding:6px 4px;text-align:center;font-weight:600;color:var(--text)}
+  .chipy.a{background:var(--primaryMuted);border-color:var(--primaryOutline);color:var(--primary)}
+  .chipy.off{color:var(--textMuted);background:transparent;border-style:dashed}
+
+  /* ---------- Big-screen DISPLAY (Aurora) ---------- */
+  .display{ position:relative; width:min(1040px,94vw); height:min(586px,76vh); aspect-ratio:16/9;
+    border-radius:16px; overflow:hidden; border:1px solid rgba(212,168,67,.18);
+    box-shadow:0 30px 90px rgba(0,0,0,.6); background:#080b12; }
+  .disp-bg{position:absolute;inset:0;transition:background 1.2s ease, opacity 1.2s ease;
+    background:radial-gradient(120% 120% at 50% 0%, #13233f 0%, #0a0e16 60%);}
+  .disp-grid{position:absolute;inset:0;display:grid;grid-template-columns:24% 50% 26%;padding:22px 26px;gap:14px}
+  .disp-head{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:16px 26px;z-index:5}
+  .disp-logo{height:30px}
+  .disp-title{font-size:18px;font-weight:800;letter-spacing:.01em}
+  .disp-pill{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:8px 16px;border-radius:999px;display:flex;align-items:center;gap:9px;transition:all .6s ease}
+  .leddot{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+  .disp-col{display:flex;flex-direction:column;justify-content:center;gap:10px;z-index:4;padding-top:30px}
+  .disp-col.center{align-items:center;justify-content:center}
+  .rail-h{font-size:15px;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+  .rail-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:14px}
+  .rail-row .rk{width:18px;color:var(--textMuted);font-weight:700} .rail-row.top .rk{color:var(--primary)}
+  .rail-row .rn{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rail-row .rv2{font-weight:800;color:var(--goldLight);font-variant-numeric:tabular-nums}
+  .rail-row.top .rv2{color:var(--primary)}
+  .ring-wrap{position:relative;width:344px;height:344px;display:flex;align-items:center;justify-content:center}
+  .ring-wrap svg{position:absolute;inset:0;transform:rotate(-90deg)}
+  .clk-level{font-size:18px;font-weight:800;color:var(--primary);letter-spacing:.18em;text-transform:uppercase}
+  .clk-time{font-size:96px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.01em;transition:color .4s ease}
+  .clk-blinds{font-size:34px;font-weight:800;margin-top:2px}
+  .clk-next{font-size:12px;color:var(--textMuted);margin-top:8px;letter-spacing:.04em;text-transform:uppercase}
+  .disp-stat{margin-bottom:14px}
+  .disp-stat .sl{font-size:13px;color:var(--textSecondary);text-transform:uppercase;letter-spacing:.08em}
+  .disp-stat .sv{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05}
+  .disp-stat .sv.gold{color:var(--primary)}
+
+  /* ---------- Controls ---------- */
+  #topbar{position:fixed;top:0;left:0;right:0;height:4px;background:#00000055;z-index:60}
+  #topfill{height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--accentBright));transition:width .2s linear}
+  #controls{ position:fixed;bottom:18px;left:50%;transform:translateX(-50%); display:flex;align-items:center;gap:12px;
+    background:#0e0e0ecc;backdrop-filter:blur(8px); border:1px solid var(--divider);border-radius:999px;padding:7px 13px;z-index:61;
+    opacity:.22;transition:opacity .3s ease; }
+  #controls:hover{opacity:1}
+  .ctrl{background:none;border:none;color:var(--text);cursor:pointer;font-size:14px;display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:8px}
+  .ctrl:hover{background:#ffffff14}
+  .dots{display:flex;gap:5px;align-items:center}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--divider);cursor:pointer;transition:all .2s}
+  .dot.on{background:var(--primary);width:18px;border-radius:999px}
+  .scene-label{font-size:12px;color:var(--textSecondary);min-width:130px;text-align:center}
+  .hint{position:fixed;top:12px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--textMuted);z-index:61}
+</style>
+</head>
+<body>
+<div id="topbar"><div id="topfill"></div></div>
+<div class="hint">Space = play/pause · ← → = prev/next · F = fullscreen</div>
+<div id="stage">
+
+  <!-- 0 — INTRO -->
+  <section class="scene" data-dur="4200" data-label="Intro">
+    <span class="rv" style="display:inline-block;font-weight:800;letter-spacing:-.02em;font-size:42px;white-space:nowrap;color:#2E6FE0">Loto<span style="color:#AFCBFF">-Qu&#233;bec</span></span>
+    <div class="rv" style="text-align:center;transition-delay:.2s">
+      <div style="font-size:30px;font-weight:700;letter-spacing:-.01em">Poker Club Operations, End to End</div>
+      <div class="muted" style="font-size:17px;margin-top:10px">The player app · the big screen · the floor · the staff.</div>
+    </div>
+    <div class="pill gold rv" style="transition-delay:.45s">PREPARED FOR LOTO-QU&#201;BEC · SAMPLE DATA</div>
+  </section>
+
+  <!-- 1 — PLAYER HOME + REGISTER -->
+  <section class="scene" data-dur="7600" data-label="Player · Register">
+    <div class="phone" id="p1">
+      <div class="notch"></div>
+      <div class="statusbar"><span>9:41</span><span>Loto-Qu&#233;bec</span><span>▮▮▮ 100%</span></div>
+      <div class="screen">
+        <div class="row" style="margin:6px 2px 12px"><div><div class="dim" style="font-size:11px">Welcome back</div><div style="font-size:19px;font-weight:700">Marcus C.</div></div><div class="pill gold">★ MEMBER</div></div>
+        <div class="card gold"><div class="dim" style="font-size:11px">Available balance</div><div id="p1bal" style="font-size:33px;font-weight:800;color:var(--goldLight);margin-top:1px">$1,240.00</div><div class="muted" style="font-size:11px">+ $50 tournament credit</div></div>
+        <div class="sec" style="margin:14px 2px 7px">Tonight · Thursday</div>
+        <div class="card" style="border-color:var(--primaryOutline)">
+          <div class="row"><div style="font-weight:700;font-size:15px">Thursday Night PKO</div><span class="pill red">● LATE REG 18:24</span></div>
+          <div class="muted" style="font-size:12px;margin-top:3px">$150 + $20 · Progressive Knockout</div>
+          <div class="row" style="margin-top:11px">
+            <div class="stat" style="align-items:flex-start"><div class="v" style="font-size:17px">48</div><div class="l">Entries</div></div>
+            <div class="stat" style="align-items:flex-start"><div class="v" style="font-size:17px">$7,200</div><div class="l">Prize pool</div></div>
+            <div class="stat" style="align-items:flex-start"><div class="v" style="font-size:17px">L6</div><div class="l">Level</div></div>
+          </div>
+          <div class="divider"></div>
+          <button class="btn" id="p1reg">Register · $150</button>
+          <div id="p1conf" style="display:none"><div class="row"><div style="font-weight:700;color:var(--success)">✓ You're registered</div><span class="pill green">SEAT 4 · T3</span></div><div class="muted" style="font-size:11px;margin-top:5px">Buy-in $150 deducted · $75 bounty on your head</div></div>
+        </div>
+      </div>
+      <div class="tabbar"><div class="tabb on"><span class="ti">⌂</span>Home</div><div class="tabb"><span class="ti">♠</span>Play</div><div class="tabb"><span class="ti">＄</span>Cash</div><div class="tabb"><span class="ti">🏆</span>Ranks</div><div class="tabb"><span class="ti">📈</span>Stats</div></div>
+      <div class="cursor" id="p1cur"></div>
+    </div>
+    <div class="caption"><div class="eyebrow">Player</div><div class="line">Players browse tonight's games, register, and buy in — straight from their tracked balance.</div></div>
+  </section>
+
+  <!-- 2 — PLAYER LIVE TOURNAMENT -->
+  <section class="scene" data-dur="10500" data-label="Player · Live & notes">
+    <div class="phone" id="p2phone">
+      <div class="notch"></div>
+      <div class="statusbar"><span>9:58</span><span>Loto-Qu&#233;bec</span><span>▮▮▮</span></div>
+      <div class="screen">
+        <div id="p2live">
+        <div class="row" style="margin:6px 2px 10px"><div style="font-weight:700;font-size:16px">Thursday Night PKO</div><span class="pill green">● LIVE</span></div>
+        <div class="card flat" style="text-align:center;padding:14px">
+          <div style="font-size:12px;color:var(--primary);font-weight:700;letter-spacing:.05em">LEVEL 6</div>
+          <div id="p2clock" style="font-size:46px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05">12:34</div>
+          <div style="font-size:22px;font-weight:700" class="gold">400 / 800 <span style="font-size:13px;color:var(--textMuted)">(100)</span></div>
+          <div style="font-size:11px;color:var(--textMuted);margin-top:5px">TIME REMAINING · Next: 500/1,000</div>
+        </div>
+        <div class="row" style="margin-top:11px;gap:8px">
+          <div class="card" style="flex:1;padding:11px"><div class="dim" style="font-size:10px">YOUR SEAT</div><div style="font-weight:800;font-size:15px;margin-top:2px">Table 3 · Seat 4</div></div>
+          <div class="card" style="flex:1;padding:11px;border-color:var(--primaryOutline)"><div class="dim" style="font-size:10px">YOUR BOUNTY</div><div style="font-weight:800;font-size:15px;margin-top:2px" class="gold">$75 <span style="font-size:11px;color:var(--textMuted)">on head</span></div></div>
+        </div>
+        <div class="row" style="margin:13px 2px 6px"><div class="sec">Chip leaders · live</div><span class="dim" style="font-size:11px">31 left</span></div>
+        <div class="card" style="padding:8px 12px">
+          <div class="lbrow" id="p2row1" style="padding:6px 8px;border-radius:8px"><span class="medal gold">1</span><div class="av" style="width:26px;height:26px;font-size:11px">DW</div><div style="flex:1;font-size:13px;font-weight:600">Dana W. <span class="dim" style="font-size:10px">›</span></div><div class="gold" style="font-weight:800;font-size:13px" id="p2c1">96,500</div></div>
+          <div class="lbrow" style="padding:6px 0"><span class="medal">2</span><div class="av" style="width:26px;height:26px;font-size:11px">JT</div><div style="flex:1;font-size:13px;font-weight:600">Jon T.</div><div class="cream" style="font-weight:800;font-size:13px">74,200</div></div>
+          <div class="lbrow me" style="padding:6px 8px"><span class="medal">7</span><div class="av" style="width:26px;height:26px;font-size:11px">MC</div><div style="flex:1;font-size:13px;font-weight:700">You</div><div class="cream" style="font-weight:800;font-size:13px" id="p2cme">31,800</div></div>
+        </div>
+        </div>
+        <div id="p2player" style="display:none">
+          <div class="row" style="margin:6px 2px 12px"><div style="display:flex;align-items:center;gap:7px"><span style="font-size:20px;color:var(--textMuted)">‹</span><div style="font-weight:700;font-size:17px">Dana W.</div></div><span class="pill gold">👑 SEASON #1</span></div>
+          <div class="card" style="display:flex;gap:11px;align-items:center"><div class="av" style="width:46px;height:46px;font-size:16px">DW</div><div><div style="font-weight:700;font-size:15px">Dana W.</div><div class="muted" style="font-size:12px">Member since 2021 · 142 events</div></div></div>
+          <div class="card gold" style="margin-top:11px"><div class="eyb">LIFETIME</div><div class="row" style="margin-top:8px"><div class="stat" style="align-items:flex-start"><div class="v" style="font-size:18px">$24,180</div><div class="l">In cashes</div></div><div class="stat" style="align-items:flex-start"><div class="v" style="font-size:18px">38</div><div class="l"># cashes</div></div><div class="stat" style="align-items:flex-start"><div class="v" style="font-size:18px">👑 6</div><div class="l">Podium</div></div></div></div>
+          <div class="row" style="margin:13px 2px 6px"><div class="sec">Your note · Dana W.</div><span class="dim" style="font-size:10px">private to you</span></div>
+          <div class="card" style="border-left:3px solid var(--blue);padding:10px 12px"><div style="display:flex;align-items:center;gap:6px;margin-bottom:7px"><span style="width:13px;height:13px;border-radius:50%;background:#E44B4B;display:inline-block"></span><span style="font-size:11px;color:var(--textMuted)">Tagged red</span></div><div class="muted" style="font-size:12px;line-height:1.45">Aggressive 3-bettor from the blinds. Folds to river raises. Deep run last series — dangerous when short.</div></div>
+        </div>
+      </div>
+      <div class="tabbar"><div class="tabb"><span class="ti">⌂</span>Home</div><div class="tabb on"><span class="ti">♠</span>Play</div><div class="tabb"><span class="ti">＄</span>Cash</div><div class="tabb"><span class="ti">🏆</span>Ranks</div><div class="tabb"><span class="ti">📈</span>Stats</div></div>
+      <div class="cursor" id="p2cur"></div>
+    </div>
+    <div class="caption"><div class="eyebrow">Player</div><div class="line">Live chip counts updated by the dealers — tap any player to open their page and your private notes.</div></div>
+  </section>
+
+  <!-- 3 — PLAYER LEADERBOARD -->
+  <section class="scene" data-dur="8000" data-label="Player · Leaderboard">
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="statusbar"><span>9:41</span><span>Loto-Qu&#233;bec</span><span>▮▮▮</span></div>
+      <div class="screen">
+        <div style="margin:6px 2px 10px"><div class="eyb">SEASON 2</div><div style="font-size:20px;font-weight:700">Summer Series</div><div class="muted" style="font-size:11px">May 1 → Aug 31 · 24 qualifying events</div></div>
+        <div class="card gold">
+          <div class="row"><div style="display:flex;gap:11px;align-items:center"><div class="av" style="width:46px;height:46px;font-size:16px">MC</div><div><div class="eyb">YOUR RANK</div><div style="font-size:38px;font-weight:800;color:var(--goldLight);line-height:1">#6</div><div class="muted" style="font-size:11px">of 142 players</div></div></div><div style="text-align:right"><div class="dim" style="font-size:10px">POINTS</div><div style="font-size:22px;font-weight:800">1,284</div><div class="pos" style="font-size:11px;font-weight:700">▲ 2</div></div></div>
+          <div style="margin-top:10px"><div class="row" style="font-size:12px"><span class="muted">To rank #5</span><span class="gold" style="font-weight:700">96 pts away</span></div><div class="pbar"><i style="width:72%"></i></div></div>
+        </div>
+        <div class="row" style="margin:13px 2px 6px"><div class="sec">Leaderboard</div><span class="gold" style="font-size:11px">See all · 142</span></div>
+        <div class="card" style="padding:4px 10px">
+          <div class="lbrow"><span class="medal" style="color:#FFD700">1</span><div class="av" style="width:28px;height:28px;font-size:11px">DW</div><div style="flex:1;font-size:13px;font-weight:600">Dana W. 👑</div><div style="font-weight:800;font-size:13px">2,140</div></div>
+          <div class="lbrow"><span class="medal" style="color:#C0C0C0">2</span><div class="av" style="width:28px;height:28px;font-size:11px">JT</div><div style="flex:1;font-size:13px;font-weight:600">Jon T.</div><div style="font-weight:800;font-size:13px">1,902</div></div>
+          <div class="lbrow"><span class="medal" style="color:#CD7F32">3</span><div class="av" style="width:28px;height:28px;font-size:11px">PR</div><div style="flex:1;font-size:13px;font-weight:600">Priya R.</div><div style="font-weight:800;font-size:13px">1,765</div></div>
+          <div class="lbrow me"><span class="medal">6</span><div class="av" style="width:28px;height:28px;font-size:11px">MC</div><div style="flex:1;font-size:13px;font-weight:700">You</div><div style="font-weight:800;font-size:13px">1,284</div></div>
+        </div>
+      </div>
+      <div class="tabbar"><div class="tabb"><span class="ti">⌂</span>Home</div><div class="tabb"><span class="ti">♠</span>Play</div><div class="tabb"><span class="ti">＄</span>Cash</div><div class="tabb on"><span class="ti">🏆</span>Ranks</div><div class="tabb"><span class="ti">📈</span>Stats</div></div>
+    </div>
+    <div class="caption"><div class="eyebrow">Player</div><div class="line">Season leaderboards with live rank, points-to-next, season prizes, and every past season's history.</div></div>
+  </section>
+
+  <!-- 4 — PLAYER CASH + WAITLIST -->
+  <section class="scene" data-dur="7200" data-label="Player · Cash & waitlist">
+    <div class="phone" id="p4">
+      <div class="notch"></div>
+      <div class="statusbar"><span>9:41</span><span>Loto-Qu&#233;bec</span><span>▮▮▮</span></div>
+      <div class="screen">
+        <div class="row" style="margin:6px 2px 10px"><div style="font-weight:700;font-size:17px">Cash games · live</div><span class="pill green">● 3 RUNNING</span></div>
+        <div class="card" style="border-color:var(--primaryOutline)">
+          <div class="row"><div style="font-weight:700;font-size:15px">$2 / $5 NLH</div><span class="pill gold">2 OPEN</span></div>
+          <div class="muted" style="font-size:12px;margin-top:2px">Tables 1–2 · 16 seated · avg stack $940</div>
+          <div style="display:flex;gap:-6px;margin-top:9px">
+            <div class="av" style="width:26px;height:26px;font-size:10px;margin-right:-6px">DW</div><div class="av" style="width:26px;height:26px;font-size:10px;margin-right:-6px">JT</div><div class="av" style="width:26px;height:26px;font-size:10px;margin-right:-6px">PR</div><div class="av" style="width:26px;height:26px;font-size:10px;background:var(--elevated);color:var(--textMuted)">+13</div>
+          </div>
+          <div class="divider"></div>
+          <button class="btn ghost" id="p4join">Join interest list</button>
+          <div id="p4pos" style="display:none"><div class="row"><div style="font-weight:700;color:var(--success)">✓ On the list</div><span class="pill green">POSITION #3</span></div></div>
+        </div>
+        <div class="card" style="margin-top:11px">
+          <div class="row"><div style="font-weight:700;font-size:14px">$5 / $10 NLH</div><span class="pill" style="background:var(--elevated);color:var(--textMuted)">FULL · WL 2</span></div>
+          <div class="muted" style="font-size:12px;margin-top:2px">Table 5 · 9 seated</div>
+        </div>
+      </div>
+      <div class="tabbar"><div class="tabb"><span class="ti">⌂</span>Home</div><div class="tabb"><span class="ti">♠</span>Play</div><div class="tabb on"><span class="ti">＄</span>Cash</div><div class="tabb"><span class="ti">🏆</span>Ranks</div><div class="tabb"><span class="ti">📈</span>Stats</div></div>
+      <div class="cursor" id="p4cur"></div>
+    </div>
+    <div class="caption"><div class="eyebrow">Player</div><div class="line">Live cash-game status, open seats, and a one-tap waitlist showing your real-time position.</div></div>
+  </section>
+
+  <!-- 5 — PLAYER STATS -->
+  <section class="scene" data-dur="7800" data-label="Player · Stats">
+    <div class="phone" id="p5">
+      <div class="notch"></div>
+      <div class="statusbar"><span>9:41</span><span>Loto-Qu&#233;bec</span><span>▮▮▮</span></div>
+      <div class="screen">
+        <div class="row" style="margin:6px 2px 10px"><div style="font-weight:700;font-size:17px">Stats</div></div>
+        <div style="display:flex;background:var(--card);border-radius:10px;padding:3px;gap:3px;margin-bottom:12px">
+          <div id="s-all" style="flex:1;text-align:center;font-size:12px;font-weight:600;padding:7px;border-radius:8px;background:var(--primary);color:#1a1a1a">All</div>
+          <div id="s-cash" style="flex:1;text-align:center;font-size:12px;font-weight:600;padding:7px;border-radius:8px;color:var(--textSecondary)">Cash</div>
+          <div id="s-tourn" style="flex:1;text-align:center;font-size:12px;font-weight:600;padding:7px;border-radius:8px;color:var(--textSecondary)">Tournament</div>
+        </div>
+        <div class="card flat" style="text-align:center;padding:14px"><div class="muted" style="font-size:12px">Total Profit / Loss</div><div id="s-pl" style="font-size:34px;font-weight:800" class="pos">+$4,820</div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px">
+          <div class="card" style="padding:11px"><div class="muted" style="font-size:11px">Avg Profit / Hr</div><div class="pos" style="font-size:18px;font-weight:700">+$38</div></div>
+          <div class="card" style="padding:11px"><div class="muted" style="font-size:11px">Total Hours</div><div style="font-size:18px;font-weight:700">126</div></div>
+          <div class="card" style="padding:11px"><div class="muted" style="font-size:11px">Profitable Ratio</div><div style="font-size:18px;font-weight:700">61%</div></div>
+          <div class="card" style="padding:11px"><div class="muted" style="font-size:11px">Total Sessions</div><div style="font-size:18px;font-weight:700">48</div></div>
+        </div>
+        <div class="row" style="margin:13px 2px 6px"><div class="sec">Recent games</div></div>
+        <div class="card" style="padding:8px 12px">
+          <div class="row" style="padding:6px 0;border-bottom:1px solid var(--divider)"><div><span style="font-size:13px;font-weight:600">Thursday PKO</span> <span class="pill purple" style="font-size:9px;padding:2px 6px">TOURN</span><div class="dim" style="font-size:11px">Jun 12 · 5.5h</div></div><div class="pos" style="font-weight:700">+$680</div></div>
+          <div class="row" style="padding:6px 0"><div><span style="font-size:13px;font-weight:600">$2/$5 NLH</span> <span class="pill gold" style="font-size:9px;padding:2px 6px">CASH</span><div class="dim" style="font-size:11px">Jun 10 · 3.0h</div></div><div class="neg" style="font-weight:700">−$210</div></div>
+        </div>
+      </div>
+      <div class="tabbar"><div class="tabb"><span class="ti">⌂</span>Home</div><div class="tabb"><span class="ti">♠</span>Play</div><div class="tabb"><span class="ti">＄</span>Cash</div><div class="tabb"><span class="ti">🏆</span>Ranks</div><div class="tabb on"><span class="ti">📈</span>Stats</div></div>
+      <div class="cursor" id="p5cur"></div>
+    </div>
+    <div class="caption"><div class="eyebrow">Player</div><div class="line">Deep self-analytics — split by cash vs. tournament, with P&L, hourly, win rate, and game history.</div></div>
+  </section>
+
+  <!-- 6 — THE DISPLAY (Aurora) -->
+  <section class="scene" data-dur="18000" data-label="The big screen">
+    <div class="display" id="disp">
+      <div class="disp-bg" id="dbg"></div>
+      <div class="disp-head">
+        <div style="display:flex;align-items:center;gap:12px">
+          <span style="font-weight:800;letter-spacing:-.01em;font-size:20px;white-space:nowrap;color:#2E6FE0">Loto<span style="color:#AFCBFF">-Qu&#233;bec</span></span>
+          <div class="disp-title">$150 Thursday Night PKO</div>
+        </div>
+        <div class="disp-pill" id="dpill" style="color:var(--danger);border:1px solid #E44B4B66;background:#E44B4B14"><span class="leddot"></span><span id="dpilltext">LATE REGISTRATION · 18:24</span></div>
+      </div>
+      <div class="disp-grid">
+        <!-- LEFT rail: chip leaders / payouts -->
+        <div class="disp-col" id="dleft">
+          <div class="rail-h" id="drailh">CHIP LEADERS</div>
+          <div id="drailbody">
+            <div class="rail-row top"><span class="rk">1</span><span class="rn">Dana W.</span><span class="rv2">96,500</span></div>
+            <div class="rail-row"><span class="rk">2</span><span class="rn">Jon T.</span><span class="rv2">74,200</span></div>
+            <div class="rail-row"><span class="rk">3</span><span class="rn">Priya R.</span><span class="rv2">61,000</span></div>
+            <div class="rail-row"><span class="rk">4</span><span class="rn">Sam K.</span><span class="rv2">52,800</span></div>
+            <div class="rail-row"><span class="rk">5</span><span class="rn">Lee H.</span><span class="rv2">44,100</span></div>
+            <div class="rail-row"><span class="rk">6</span><span class="rn">Ravi N.</span><span class="rv2">38,600</span></div>
+          </div>
+        </div>
+        <!-- CENTER: clock + ring -->
+        <div class="disp-col center">
+          <div class="clk-level" id="dlevel">LEVEL 6</div>
+          <div class="ring-wrap">
+            <svg viewBox="0 0 344 344" width="344" height="344">
+              <circle cx="172" cy="172" r="160" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="6"/>
+              <circle id="dring" cx="172" cy="172" r="160" fill="none" stroke="#2E6FE0" stroke-width="7" stroke-linecap="round" stroke-dasharray="1005" stroke-dashoffset="221" style="transition:stroke-dashoffset .9s linear, stroke .6s ease"/>
+            </svg>
+            <div style="text-align:center">
+              <div class="clk-time" id="dtime">12:34</div>
+              <div class="clk-blinds gold" id="dblinds">400 / 800 <span style="font-size:16px;color:var(--textMuted)">(100)</span></div>
+            </div>
+          </div>
+          <div class="clk-next" id="dnext">Next: 500 / 1,000 (100) · 20 min levels</div>
+        </div>
+        <!-- RIGHT: stats -->
+        <div class="disp-col" id="dright">
+          <div class="disp-stat"><div class="sl">Entries</div><div class="sv" id="dent">48 <span style="font-size:20px;color:var(--textMuted)">/ 48</span></div></div>
+          <div class="disp-stat"><div class="sl">Prize Pool</div><div class="sv gold" id="dpool">$7,200</div></div>
+          <div class="disp-stat"><div class="sl" id="dremlbl">Players Left</div><div class="sv" id="drem">31</div></div>
+          <div class="disp-stat"><div class="sl">Avg Stack</div><div class="sv" id="davg">23,200</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="caption"><div class="eyebrow">The big screen</div><div class="line" id="dcap">The room display — a live ring clock, chip leaders, and stats that shift as the tournament heats up.</div></div>
+  </section>
+
+  <!-- 7 — FLOOR TABLE MANAGEMENT + REBALANCE -->
+  <section class="scene" data-dur="9000" data-label="Floor · Tables & rebalance">
+    <div class="tablet">
+      <div class="side">
+        <span style="font-weight:800;font-size:15px;white-space:nowrap;color:#2E6FE0;margin:2px 6px 14px;display:block">Loto<span style="color:#AFCBFF">-Qu&#233;bec</span></span>
+        <div class="nav-item on"><span class="ic">▦</span> Tables</div>
+        <div class="nav-item"><span class="ic">♣</span> Tournament</div>
+        <div class="nav-item"><span class="ic">◷</span> Dealers</div>
+        <div class="nav-item"><span class="ic">$</span> Cage</div>
+        <div class="nav-item"><span class="ic">▤</span> Finance</div>
+        <div style="flex:1"></div>
+        <div class="nav-item"><span class="ic">⚙</span> Admin · Floor</div>
+      </div>
+      <div class="main">
+        <div class="row"><div><div style="font-size:19px;font-weight:700">Table management</div><div class="muted" style="font-size:12px">Thursday PKO · 31 players · 4 tables</div></div><span class="pill green">● RUNNING</span></div>
+        <div class="card" id="rebal" style="display:none;border-color:var(--danger);background:#E44B4B12">
+          <div class="row"><div style="font-weight:700;color:var(--danger)">⚠ Table 4 is short-handed (5 players)</div><button class="btn" id="rebalbtn" style="width:auto;padding:9px 18px;font-size:13px">Auto-balance</button></div>
+          <div class="muted" style="font-size:12px;margin-top:5px">Move 2 players from Tables 1 & 2 to even the field. Box time is preserved.</div>
+        </div>
+        <div class="card" id="rebaldone" style="display:none;border-color:var(--success);background:#2BA36A12"><div class="row"><div style="font-weight:700;color:var(--success)">✓ Tables balanced — Lee H. → T4, Ravi N. → T4</div><span class="pill green">EVEN</span></div></div>
+        <div>
+          <div class="sec" style="margin-bottom:8px">Tables · dealer assigned</div>
+          <div class="tables">
+            <div class="tbl" id="rt1"><div class="n">Table 1</div><div class="seats">9</div><div class="dlr">Ray</div></div>
+            <div class="tbl" id="rt2"><div class="n">Table 2</div><div class="seats">9</div><div class="dlr">Mona</div></div>
+            <div class="tbl" id="rt3"><div class="n">Table 3</div><div class="seats">8</div><div class="dlr">Peter</div></div>
+            <div class="tbl short" id="rt4"><div class="n">Table 4</div><div class="seats">5</div><div class="dlr">Jonny</div></div>
+          </div>
+        </div>
+        <div class="card flat">
+          <div class="sec" style="margin-bottom:8px">In the box now</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <span class="pill gold">Ray · T1 · 18 min</span><span class="pill gold">Mona · T2 · 9 min</span><span class="pill gold">Peter · T3 · 24 min</span><span class="pill gold">Jonny · T4 · 12 min</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="caption"><div class="eyebrow">Floor / Admin</div><div class="line">The floor sees every table at a glance — with rebalance prompts, dealer assignments, and live box time.</div></div>
+  </section>
+
+  <!-- 8 — FLOOR DEALER SCHEDULE -->
+  <section class="scene" data-dur="8800" data-label="Floor · Dealer schedule">
+    <div class="tablet">
+      <div class="side">
+        <span style="font-weight:800;font-size:15px;white-space:nowrap;color:#2E6FE0;margin:2px 6px 14px;display:block">Loto<span style="color:#AFCBFF">-Qu&#233;bec</span></span>
+        <div class="nav-item"><span class="ic">▦</span> Tables</div>
+        <div class="nav-item"><span class="ic">♣</span> Tournament</div>
+        <div class="nav-item on"><span class="ic">◷</span> Dealers</div>
+        <div class="nav-item"><span class="ic">$</span> Cage</div>
+        <div class="nav-item"><span class="ic">▤</span> Finance</div>
+        <div style="flex:1"></div>
+        <div class="nav-item"><span class="ic">⚙</span> Admin · Floor</div>
+      </div>
+      <div class="main">
+        <div class="row"><div style="font-size:19px;font-weight:700">Dealer schedule</div><span class="pill gold">JUN 16 – JUN 22</span></div>
+        <div style="display:flex;gap:12px">
+          <div class="pcard" style="flex:1"><div class="row"><div style="font-weight:700;font-size:14px">This week</div><span class="pill green" style="font-size:10px">PUBLISHED</span></div>
+            <div class="row" style="margin-top:11px"><div class="stat" style="align-items:flex-start"><div class="v" style="font-size:17px">5</div><div class="l">Game days</div></div><div class="stat" style="align-items:flex-start"><div class="v" style="font-size:17px">9</div><div class="l">Submissions</div></div><div class="stat" style="align-items:flex-start"><div class="v" style="font-size:17px">23</div><div class="l">Assignments</div></div></div>
+          </div>
+          <div class="pcard" style="flex:1"><div class="row"><div style="font-weight:700;font-size:14px">Next week</div><span class="pill green" style="font-size:10px">OPEN FOR AVAILABILITY</span></div>
+            <div class="muted" style="font-size:12px;margin-top:9px">Deadline: Sun, Jun 22, 3:00 PM</div>
+            <div class="muted" style="font-size:12px;margin-top:4px">4 of 12 dealers submitted</div>
+          </div>
+        </div>
+        <div class="sec" style="margin-top:2px">Assignments · main dealer</div>
+        <div class="schgrid">
+          <div class="hd"></div><div class="hd">Wed</div><div class="hd">Thu</div><div class="hd">Fri</div><div class="hd">Sat</div>
+          <div class="day">Main</div><div class="chipy a">Rahul</div><div class="chipy a">Peter ⇄</div><div class="chipy a">Mona</div><div class="chipy a">Rahul</div>
+          <div class="day">T2</div><div class="chipy">Jonny</div><div class="chipy">Jonny</div><div class="chipy">Ray</div><div class="chipy">Peter</div>
+          <div class="day">T3</div><div class="chipy off">—</div><div class="chipy">Lee</div><div class="chipy">Lee</div><div class="chipy">Mona</div>
+          <div class="day">Cage</div><div class="chipy">Priya</div><div class="chipy">Priya</div><div class="chipy">Sam</div><div class="chipy">Priya</div>
+        </div>
+      </div>
+    </div>
+    <div class="caption"><div class="eyebrow">Floor / Admin</div><div class="line">Dealers submit availability; the floor builds, publishes, and tracks scheduled shifts week to week.</div></div>
+  </section>
+
+  <!-- 9 — FLOOR RECONCILIATION / AUDIT -->
+  <section class="scene" data-dur="8800" data-label="Floor · Close-out & audit">
+    <div class="tablet">
+      <div class="side">
+        <span style="font-weight:800;font-size:15px;white-space:nowrap;color:#2E6FE0;margin:2px 6px 14px;display:block">Loto<span style="color:#AFCBFF">-Qu&#233;bec</span></span>
+        <div class="nav-item"><span class="ic">▦</span> Tables</div>
+        <div class="nav-item"><span class="ic">♣</span> Tournament</div>
+        <div class="nav-item"><span class="ic">◷</span> Dealers</div>
+        <div class="nav-item"><span class="ic">$</span> Cage</div>
+        <div class="nav-item on"><span class="ic">▤</span> Finance</div>
+        <div style="flex:1"></div>
+        <div class="nav-item"><span class="ic">⚙</span> Admin · Floor</div>
+      </div>
+      <div class="main">
+        <div class="row"><div style="font-size:19px;font-weight:700">Day close-out · reconciliation</div><span class="pill green" id="r-status">● RECONCILED</span></div>
+        <div style="display:flex;gap:14px">
+          <div class="card" style="flex:1">
+            <div class="sec" style="margin-bottom:9px">Cash reconciliation</div>
+            <div class="row" style="margin:5px 0;font-size:13px"><span class="muted">Buy-ins (48)</span><span style="font-weight:700">$7,200.00</span></div>
+            <div class="row" style="margin:5px 0;font-size:13px"><span class="muted">Re-entries (12)</span><span style="font-weight:700">$1,800.00</span></div>
+            <div class="row" style="margin:5px 0;font-size:13px"><span class="muted">Cash-outs / payouts</span><span class="neg" style="font-weight:700">−$8,460.00</span></div>
+            <div class="row" style="margin:5px 0;font-size:13px"><span class="muted">Dealer tips pool</span><span class="neg" style="font-weight:700">−$540.00</span></div>
+            <div class="divider"></div>
+            <div class="row"><span style="font-weight:700">Chip + cash variance</span><span id="r-var" style="font-weight:800;color:var(--success)">$0.00</span></div>
+          </div>
+          <div class="card" style="flex:1.2">
+            <div class="sec" style="margin-bottom:9px">Audit trail · who did what</div>
+            <div class="log">
+              <div class="e"><span class="t">21:02</span><span class="who">Priya</span><span class="act">Approved e-transfer <span class="gold">VCL-7Q2K</span> · +$300</span></div>
+              <div class="e"><span class="t">21:58</span><span class="who">Ray</span><span class="act">Knockout · Marcus C. by Dana W. · bounty $75/$75</span></div>
+              <div class="e"><span class="t">22:14</span><span class="who">Floor</span><span class="act">Auto-balanced tables 4→3</span></div>
+              <div class="e"><span class="t">23:40</span><span class="who">Priya</span><span class="act">Voided duplicate cash-out #4471 · reason logged</span></div>
+              <div class="e"><span class="t">23:52</span><span class="who">Admin</span><span class="act">Finalized payouts · 7 places paid</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card flat" style="border-color:var(--success);background:#2BA36A12"><div class="row"><div style="font-weight:700;color:var(--success)">✓ Day reconciled — variance $0.00</div><span class="pill green">SIGNED OFF</span></div><div class="muted" style="font-size:12px;margin-top:4px">Every transaction timestamped & attributable · edits and voids kept in the trail · tamper-evident</div></div>
+      </div>
+    </div>
+    <div class="caption"><div class="eyebrow">Governance</div><div class="line">Every dollar and action is logged. The day closes to a zero-variance, fully attributable audit trail.</div></div>
+  </section>
+
+  <!-- 10 — STAFF iPAD DEALER TABLE -->
+  <section class="scene" data-dur="17000" data-label="Staff · Dealer iPad">
+    <div class="ipad" id="ipad">
+      <div class="ipad-screen">
+        <div style="display:flex;flex-direction:column;height:100%;padding:14px 16px">
+          <div class="row">
+            <div><div class="eyb">DEALING</div><div style="font-size:18px;font-weight:800">Table 3</div></div>
+            <div class="card flat" style="display:flex;align-items:center;gap:18px;padding:8px 16px">
+              <div><div style="font-size:11px;color:var(--primary);font-weight:700">LEVEL 6</div><div style="font-size:20px;font-weight:800;font-variant-numeric:tabular-nums" id="ipclock">12:34</div></div>
+              <div style="border-left:1px solid var(--divider);padding-left:16px"><div style="font-size:11px;color:var(--textMuted)">BLINDS</div><div style="font-size:16px;font-weight:700" class="gold">400 / 800</div></div>
+              <div style="border-left:1px solid var(--divider);padding-left:16px"><div style="font-size:11px;color:var(--textMuted)">SEATED</div><div style="font-size:16px;font-weight:700" id="ipseated">6 / 9</div></div>
+            </div>
+            <div style="display:flex;gap:8px"><button class="btn ghost" style="width:auto;padding:9px 14px;font-size:13px;color:var(--warning);border-color:#7FB0FF44">⚑ Call floor</button><button class="btn ghost" style="width:auto;padding:9px 14px;font-size:13px">↻ Busts · 17</button></div>
+          </div>
+          <div class="card" id="ipban" style="display:none;border-color:var(--blue);background:#4C7DF014;margin-top:11px;padding:9px 14px"><div class="row"><div style="font-weight:700;color:var(--blue)">Cage moved Ravi N. to your table</div><span class="pill blue">TAP TO SEAT</span></div></div>
+          <div class="sec" style="margin:13px 2px 8px">Seat roster · live chip counts</div>
+          <div class="roster">
+            <div class="seat"><div class="sb">1</div><div class="av" style="width:28px;height:28px;font-size:11px">DW</div><div class="nm">Dana W.</div><div class="ch" id="ip1">96,500</div><div class="x">✕</div></div>
+            <div class="seat"><div class="sb">2</div><div class="av" style="width:28px;height:28px;font-size:11px">JT</div><div class="nm">Jon T.</div><div class="ch">74,200</div><div class="x">✕</div></div>
+            <div class="seat"><div class="sb">3</div><div class="av" style="width:28px;height:28px;font-size:11px">PR</div><div class="nm">Priya R.</div><div class="ch">61,000</div><div class="x">✕</div></div>
+            <div class="seat" id="ipseat4"><div class="sb">4</div><div class="av" style="width:28px;height:28px;font-size:11px">MC</div><div class="nm">Marcus C.</div><div class="ch" id="ip4">31,800</div><div class="x" id="ipbust">✕</div></div>
+            <div class="seat"><div class="sb">5</div><div class="av" style="width:28px;height:28px;font-size:11px">SK</div><div class="nm">Sam K.</div><div class="ch">52,800</div><div class="x">✕</div></div>
+            <div class="seat"><div class="sb">6</div><div class="av" style="width:28px;height:28px;font-size:11px">LH</div><div class="nm">Lee H.</div><div class="ch">44,100</div><div class="x">✕</div></div>
+            <div class="seat empty" id="ipseat7"><div class="sb">7</div><div class="av" style="width:28px;height:28px;font-size:11px;background:var(--elevated);color:var(--textMuted)">—</div><div class="nm">Open seat</div></div>
+            <div class="seat empty"><div class="sb">8</div><div class="av" style="width:28px;height:28px;font-size:11px;background:var(--elevated);color:var(--textMuted)">—</div><div class="nm">Open seat</div></div>
+          </div>
+        </div>
+      </div>
+      <!-- stack edit modal -->
+      <div id="ipstack" style="display:none;position:absolute;inset:0;background:rgba(8,10,14,.62);z-index:21;align-items:center;justify-content:center">
+        <div style="width:330px;background:var(--card);border:1px solid var(--divider);border-radius:14px;padding:18px">
+          <div class="eyb">UPDATE STACK</div>
+          <div style="font-weight:700;font-size:16px;margin:4px 0 12px">Seat 4 · Marcus C.</div>
+          <div class="row" style="margin-bottom:10px;font-size:13px"><span class="muted">Previous</span><span style="font-weight:700">31,800</span></div>
+          <div class="card flat" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid var(--primaryOutline)"><span class="muted" style="font-size:12px">New chip total</span><span style="font-weight:800;font-size:20px" class="gold">12,400</span></div>
+          <button class="btn" id="ipstackok" style="margin-top:12px">Save stack</button>
+        </div>
+      </div>
+      <!-- knocker picker modal -->
+      <div id="ipknock" style="display:none;position:absolute;inset:0;background:rgba(8,10,14,.62);z-index:21;align-items:center;justify-content:center">
+        <div style="width:368px;background:var(--card);border:1px solid var(--divider);border-radius:14px;padding:18px">
+          <div class="eyb">KNOCKOUT · BOUNTY</div>
+          <div style="font-weight:700;font-size:16px;margin:4px 0 1px">Who knocked out Marcus C.?</div>
+          <div class="muted" style="font-size:12px;margin-bottom:12px">Pick the knocker — the bounty splits automatically</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div class="seat" id="ipk1" style="cursor:pointer"><div class="sb">1</div><div class="av" style="width:28px;height:28px;font-size:11px">DW</div><div class="nm">Dana W.</div><div class="dim" style="font-size:11px">Seat 1</div></div>
+            <div class="seat"><div class="sb">2</div><div class="av" style="width:28px;height:28px;font-size:11px">JT</div><div class="nm">Jon T.</div><div class="dim" style="font-size:11px">Seat 2</div></div>
+            <div class="seat"><div class="sb">5</div><div class="av" style="width:28px;height:28px;font-size:11px">SK</div><div class="nm">Sam K.</div><div class="dim" style="font-size:11px">Seat 5</div></div>
+          </div>
+          <div id="ipknockconf" style="display:none;margin-top:12px">
+            <div class="card" style="border-color:var(--primaryOutline);background:var(--primaryMuted)">
+              <div class="row"><div style="font-weight:700" class="gold">✓ Dana W. — knockout</div><span class="pill gold">PKO BOUNTY</span></div>
+              <div class="split">
+                <div class="chip"><div class="amt">$75</div><div class="lab">↗ Dana's bounty (cash)</div></div>
+                <div class="chip"><div class="amt">$75</div><div class="lab">⟳ Added to Dana's head</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="cursor" id="ipcur"></div>
+    </div>
+    <div class="caption"><div class="eyebrow">Staff · Dealer</div><div class="line">On the table's iPad: seat an incoming player, update chip counts, and record a bounty knockout — picking the knocker to split the bounty.</div></div>
+  </section>
+
+  <!-- 11 — CLOSING -->
+  <section class="scene" data-dur="9000" data-label="One platform">
+    <span class="rv go" style="display:inline-block;font-weight:800;letter-spacing:-.02em;font-size:30px;white-space:nowrap;color:#2E6FE0">Loto<span style="color:#AFCBFF">-Qu&#233;bec</span></span>
+    <div style="font-size:23px;font-weight:700">One integrated platform — player, big screen, floor & staff</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;width:min(1020px,94vw)">
+      <div class="card rv" style="border-radius:16px;padding:18px"><div style="font-size:24px">📱</div><div class="gold" style="font-weight:700;font-size:14px;margin:8px 0 6px">PLAYER</div><div class="muted" style="font-size:12px;line-height:1.7">Register & buy in<br>Live clock & chip counts<br>Leaderboards & stats<br>Cash waitlist & notes</div></div>
+      <div class="card rv" style="border-radius:16px;padding:18px"><div style="font-size:24px">📺</div><div class="gold" style="font-weight:700;font-size:14px;margin:8px 0 6px">BIG SCREEN</div><div class="muted" style="font-size:12px;line-height:1.7">Ring clock & blinds<br>Chip leaders<br>Live payouts<br>Energy by stage</div></div>
+      <div class="card rv" style="border-radius:16px;padding:18px"><div style="font-size:24px">🎛️</div><div class="gold" style="font-weight:700;font-size:14px;margin:8px 0 6px">FLOOR / ADMIN</div><div class="muted" style="font-size:12px;line-height:1.7">Tables & rebalancing<br>Dealer scheduling<br>Cage & e-transfers<br>Reconciliation & audit</div></div>
+      <div class="card rv" style="border-radius:16px;padding:18px"><div style="font-size:24px">🧑‍💼</div><div class="gold" style="font-weight:700;font-size:14px;margin:8px 0 6px">STAFF</div><div class="muted" style="font-size:12px;line-height:1.7">iPad table view<br>Live chip counts<br>Tableside knockouts<br>Tips & pay</div></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center" class="rv">
+      <span class="pill" style="border:1px solid var(--primaryOutline);padding:8px 14px">🔍 Full audit trail</span>
+      <span class="pill" style="border:1px solid var(--primaryOutline);padding:8px 14px">⛔ Responsible gaming</span>
+      <span class="pill" style="border:1px solid var(--primaryOutline);padding:8px 14px">🔒 Money-movement controls</span>
+      <span class="pill" style="border:1px solid var(--primaryOutline);padding:8px 14px">🧾 Reconciliation to $0.00</span>
+    </div>
+  </section>
+
+</div>
+
+<div id="controls">
+  <button class="ctrl" id="c-prev">◀</button>
+  <button class="ctrl" id="c-play">⏸ Pause</button>
+  <button class="ctrl" id="c-next">▶</button>
+  <span class="scene-label" id="c-label">Intro</span>
+  <div class="dots" id="dots"></div>
+</div>
+
+<script>
+(function(){
+  const scenes=[...document.querySelectorAll('.scene')];
+  const fill=document.getElementById('topfill');
+  const label=document.getElementById('c-label');
+  const playBtn=document.getElementById('c-play');
+  const dotsWrap=document.getElementById('dots');
+  let i=0, playing=true, tStart=0, raf=null, sceneTimer=null;
+
+  scenes.forEach((s,idx)=>{const d=document.createElement('div');d.className='dot';d.onclick=()=>go(idx);dotsWrap.appendChild(d);});
+  const dots=[...dotsWrap.children];
+
+  function clearAnims(s){s.querySelectorAll('.rv').forEach(e=>e.classList.remove('go'));}
+  function stagger(s){s.querySelectorAll('.rv').forEach((e,k)=>setTimeout(()=>e.classList.add('go'),120+k*120));}
+  function killTimers(){scenes.forEach(s=>{if(s._iv){clearInterval(s._iv);s._iv=null;} if(s._tos){s._tos.forEach(t=>clearTimeout(t));s._tos=null;}});}
+
+  function go(idx){
+    if(idx<0)idx=0; if(idx>=scenes.length)idx=scenes.length-1;
+    killTimers();
+    scenes[i].classList.remove('active'); clearAnims(scenes[i]);
+    i=idx; const s=scenes[i];
+    s.classList.add('active'); label.textContent=s.dataset.label;
+    dots.forEach((d,k)=>d.classList.toggle('on',k===i));
+    stagger(s); runScene(i); restartTimer();
+  }
+  function next(){ if(i<scenes.length-1) go(i+1); else go(0); }
+  function prev(){ go(i-1); }
+
+  function restartTimer(){
+    clearTimeout(sceneTimer); cancelAnimationFrame(raf);
+    const dur=parseInt(scenes[i].dataset.dur||7000,10);
+    tStart=performance.now();
+    const tick=(now)=>{const p=Math.min(1,(now-tStart)/dur);fill.style.width=(p*100)+'%';if(p<1&&playing)raf=requestAnimationFrame(tick);};
+    if(playing){ raf=requestAnimationFrame(tick); sceneTimer=setTimeout(next,dur); }
+  }
+  function setPlaying(v){ playing=v; playBtn.textContent=v?'⏸ Pause':'▶ Play'; if(v)restartTimer(); else {clearTimeout(sceneTimer);cancelAnimationFrame(raf);} }
+
+  function delay(ms){return new Promise(r=>setTimeout(r,ms));}
+  function tap(b){if(!b)return;b.classList.add('tap');setTimeout(()=>b.classList.remove('tap'),200);}
+  function moveCursor(cur,el,host){if(!cur||!el||!host)return;const hb=host.getBoundingClientRect(),eb=el.getBoundingClientRect();cur.classList.add('show');cur.style.left=(eb.left-hb.left+eb.width/2)+'px';cur.style.top=(eb.top-hb.top+eb.height/2)+'px';}
+  function track(s,t){(s._tos=s._tos||[]).push(t);}
+
+  function tickClock(s,el,startM,startS){
+    let m=startM,sec=startS;
+    s._iv=setInterval(()=>{ if(!playing)return; sec--; if(sec<0){sec=59;m--;} el.textContent=`${m}:${sec<10?'0':''}${sec}`; },120);
+  }
+
+  async function runScene(n){
+    const s=scenes[n];
+    if(n===1){
+      const reg=document.getElementById('p1reg'),conf=document.getElementById('p1conf'),bal=document.getElementById('p1bal'),cur=document.getElementById('p1cur'),phone=document.getElementById('p1');
+      conf.style.display='none';reg.style.display='block';bal.textContent='$1,240.00';cur.classList.remove('show');
+      track(s,setTimeout(()=>moveCursor(cur,reg,phone),1400));
+      track(s,setTimeout(()=>{cur.classList.add('click');tap(reg);},2100));
+      track(s,setTimeout(()=>{cur.classList.remove('click','show');let v=1240;const iv=setInterval(()=>{v-=15;if(v<=1090){v=1090;clearInterval(iv);}bal.textContent='$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});},30);},2600));
+      track(s,setTimeout(()=>{reg.style.display='none';conf.style.display='block';},3100));
+    }
+    if(n===2){
+      tickClock(s,document.getElementById('p2clock'),12,34);
+      const me=document.getElementById('p2cme'),c1=document.getElementById('p2c1');
+      const live=document.getElementById('p2live'),player=document.getElementById('p2player'),row1=document.getElementById('p2row1'),cur=document.getElementById('p2cur'),phone=document.getElementById('p2phone');
+      live.style.display='';player.style.display='none';cur.classList.remove('show');
+      track(s,setTimeout(()=>{me.textContent='44,300';me.style.transition='color .3s';me.style.color='var(--success)';},2200));
+      track(s,setTimeout(()=>{me.style.color='';me.classList.add('cream');},3000));
+      track(s,setTimeout(()=>{c1.textContent='91,000';},3800));
+      track(s,setTimeout(()=>moveCursor(cur,row1,phone),5200));
+      track(s,setTimeout(()=>{cur.classList.add('click');row1.style.background='var(--primaryMuted)';},5900));
+      track(s,setTimeout(()=>{cur.classList.remove('click','show');live.style.display='none';player.style.display='block';},6400));
+    }
+    if(n===4){
+      const join=document.getElementById('p4join'),pos=document.getElementById('p4pos'),cur=document.getElementById('p4cur'),phone=document.getElementById('p4');
+      pos.style.display='none';join.style.display='block';cur.classList.remove('show');
+      track(s,setTimeout(()=>moveCursor(cur,join,phone),1500));
+      track(s,setTimeout(()=>{cur.classList.add('click');tap(join);},2200));
+      track(s,setTimeout(()=>{cur.classList.remove('click','show');join.style.display='none';pos.style.display='block';},2700));
+    }
+    if(n===5){
+      const all=document.getElementById('s-all'),cash=document.getElementById('s-cash'),tourn=document.getElementById('s-tourn'),pl=document.getElementById('s-pl'),cur=document.getElementById('p5cur'),phone=document.getElementById('p5');
+      function setTab(on){[all,cash,tourn].forEach(t=>{t.style.background='';t.style.color='var(--textSecondary)';});on.style.background='var(--primary)';on.style.color='#1a1a1a';}
+      setTab(all);pl.textContent='+$4,820';pl.className='pos';
+      track(s,setTimeout(()=>moveCursor(cur,tourn,phone),2200));
+      track(s,setTimeout(()=>{cur.classList.add('click');tap(tourn);},2900));
+      track(s,setTimeout(()=>{cur.classList.remove('click','show');setTab(tourn);pl.textContent='+$6,140';},3300));
+    }
+    if(n===6){ runDisplay(s); }
+    if(n===7){
+      const rebal=document.getElementById('rebal'),done=document.getElementById('rebaldone'),btn=document.getElementById('rebalbtn'),t4=document.getElementById('rt4');
+      rebal.style.display='none';done.style.display='none';t4.querySelector('.seats').textContent='5';t4.className='tbl short';
+      document.getElementById('rt1').querySelector('.seats').textContent='9';document.getElementById('rt2').querySelector('.seats').textContent='9';
+      track(s,setTimeout(()=>{rebal.style.display='block';},1400));
+      track(s,setTimeout(()=>{tap(btn);},3400));
+      track(s,setTimeout(()=>{rebal.style.display='none';
+        document.getElementById('rt1').querySelector('.seats').textContent='8';document.getElementById('rt2').querySelector('.seats').textContent='8';
+        t4.querySelector('.seats').textContent='7';t4.className='tbl';done.style.display='block';},3900));
+    }
+    if(n===10){
+      tickClock(s,document.getElementById('ipclock'),12,34);
+      const ip4=document.getElementById('ip4'),ip1=document.getElementById('ip1'),seat4=document.getElementById('ipseat4'),seat7=document.getElementById('ipseat7'),bust=document.getElementById('ipbust'),ban=document.getElementById('ipban'),cur=document.getElementById('ipcur'),host=document.getElementById('ipad'),seated=document.getElementById('ipseated');
+      const stack=document.getElementById('ipstack'),stackok=document.getElementById('ipstackok'),knock=document.getElementById('ipknock'),k1=document.getElementById('ipk1'),kconf=document.getElementById('ipknockconf');
+      // reset
+      ban.style.display='none';seat4.className='seat';ip4.textContent='31,800';ip4.style.color='';ip1.textContent='96,500';seated.textContent='6 / 9';
+      stack.style.display='none';knock.style.display='none';kconf.style.display='none';k1.style.background='';cur.classList.remove('show');
+      seat7.className='seat empty';seat7.innerHTML='<div class="sb">7</div><div class="av" style="width:28px;height:28px;font-size:11px;background:var(--elevated);color:var(--textMuted)">—</div><div class="nm">Open seat</div>';
+      // STEP 1 — seat the incoming player
+      track(s,setTimeout(()=>{ban.style.display='block';},900));
+      track(s,setTimeout(()=>moveCursor(cur,ban,host),1800));
+      track(s,setTimeout(()=>{cur.classList.add('click');},2500));
+      track(s,setTimeout(()=>{cur.classList.remove('click','show');ban.style.display='none';
+        seat7.className='seat';seat7.innerHTML='<div class="sb">7</div><div class="av" style="width:28px;height:28px;font-size:11px">RN</div><div class="nm">Ravi N.</div><div class="ch">25,000</div><div class="x">✕</div>';
+        seat7.style.transition='background .4s';seat7.style.background='var(--primaryMuted)';seated.textContent='7 / 9';},2900));
+      track(s,setTimeout(()=>{seat7.style.background='';},4000));
+      // STEP 2 — edit chip count
+      track(s,setTimeout(()=>moveCursor(cur,ip4,host),4900));
+      track(s,setTimeout(()=>{cur.classList.add('click');},5600));
+      track(s,setTimeout(()=>{cur.classList.remove('click','show');stack.style.display='flex';},6000));
+      track(s,setTimeout(()=>moveCursor(cur,stackok,host),7300));
+      track(s,setTimeout(()=>{cur.classList.add('click');tap(stackok);},8000));
+      track(s,setTimeout(()=>{cur.classList.remove('click','show');stack.style.display='none';ip4.textContent='12,400';ip4.style.transition='color .3s';ip4.style.color='var(--danger)';},8400));
+      track(s,setTimeout(()=>{ip4.style.color='';},9300));
+      // STEP 3 — bust for bounty, pick knocker
+      track(s,setTimeout(()=>moveCursor(cur,bust,host),10000));
+      track(s,setTimeout(()=>{cur.classList.add('click');tap(bust);},10700));
+      track(s,setTimeout(()=>{cur.classList.remove('click','show');knock.style.display='flex';},11100));
+      track(s,setTimeout(()=>moveCursor(cur,k1,host),12400));
+      track(s,setTimeout(()=>{cur.classList.add('click');k1.style.background='var(--primaryMuted)';},13100));
+      track(s,setTimeout(()=>{cur.classList.remove('click','show');kconf.style.display='block';},13500));
+      track(s,setTimeout(()=>{knock.style.display='none';seat4.className='seat out';ip1.textContent='108,900';seated.textContent='6 / 9';},15300));
+    }
+  }
+
+  // ---- big-screen staged sequence ----
+  function runDisplay(s){
+    const pill=document.getElementById('dpill'),ptext=document.getElementById('dpilltext'),bg=document.getElementById('dbg');
+    const railh=document.getElementById('drailh'),railbody=document.getElementById('drailbody');
+    const remlbl=document.getElementById('dremlbl'),rem=document.getElementById('drem'),ent=document.getElementById('dent');
+    const time=document.getElementById('dtime'),ring=document.getElementById('dring'),level=document.getElementById('dlevel'),blinds=document.getElementById('dblinds'),nextL=document.getElementById('dnext');
+    const cap=document.getElementById('dcap'),avg=document.getElementById('davg');
+    const C=1005;
+    function setPill(text,color,bgc){pill.style.color=color;pill.style.borderColor=color+'66';pill.style.background=bgc;ptext.textContent=text;}
+    function setBg(c){bg.style.background='radial-gradient(120% 120% at 50% 0%, '+c+' 0%, #0a0e16 62%)';}
+    function setRing(frac){ring.style.strokeDashoffset=(C*frac);}
+    // reset to stage 1
+    setPill('LATE REGISTRATION · 18:24','#E44B4B','#E44B4B14');
+    setBg('#13233f'); ring.style.stroke='#2E6FE0'; setRing(0.78); time.style.display=''; time.textContent='12:34'; time.style.color='#fff';
+    level.textContent='LEVEL 6'; blinds.innerHTML='400 / 800 <span style="font-size:16px;color:var(--textMuted)">(100)</span>';
+    remlbl.textContent='Players Left'; rem.textContent='31'; ent.innerHTML='48 <span style="font-size:20px;color:var(--textMuted)">/ 48</span>'; avg.textContent='23,200';
+    railh.textContent='CHIP LEADERS';
+    cap.textContent='Registration is open — the field is filling and the clock is rolling.';
+    // ticking clock
+    let m=12,sec=34; s._iv=setInterval(()=>{if(!playing)return;sec--;if(sec<0){sec=59;m--;}time.textContent=`${m}:${sec<10?'0':''}${sec}`;
+      const frac=((m*60+sec)/(20*60)); setRing(frac);},120);
+
+    // STAGE 2 — running, registration closed
+    track(s,setTimeout(()=>{ setPill('RUNNING','#2BA36A','#2BA36A18'); setBg('#13233f');
+      cap.textContent='Running deep — live chip leaders update as the dealers report counts.'; },4200));
+    // STAGE 3 — money bubble
+    track(s,setTimeout(()=>{ setPill('2 TO THE MONEY · HAND-FOR-HAND','#E44B4B','#E44B4B18'); ring.style.stroke='#E44B4B'; setBg('#2a1010');
+      rem.textContent='14'; avg.textContent='51,400'; cap.textContent='The bubble — the background ignites red as it tightens to hand-for-hand.'; },8000));
+    // STAGE 4 — final table + payouts rail
+    track(s,setTimeout(()=>{ setPill('FINAL TABLE · 9 LEFT','#AFCBFF','#AFCBFF18'); ring.style.stroke='#AFCBFF'; setBg('#102038');
+      rem.textContent='9'; avg.textContent='80,000'; railh.textContent='PAYOUTS · 7 PAID';
+      railbody.innerHTML='<div class="rail-row top"><span class="rk">1</span><span class="rn">—</span><span class="rv2">$2,520</span></div>'+
+        '<div class="rail-row"><span class="rk">2</span><span class="rn">—</span><span class="rv2">$1,610</span></div>'+
+        '<div class="rail-row"><span class="rk">3</span><span class="rn">—</span><span class="rv2">$1,080</span></div>'+
+        '<div class="rail-row"><span class="rk">4</span><span class="rn">Jon T.</span><span class="rv2">$760</span></div>'+
+        '<div class="rail-row"><span class="rk">5</span><span class="rn">Priya R.</span><span class="rv2">$540</span></div>'+
+        '<div class="rail-row"><span class="rk">6</span><span class="rn">Sam K.</span><span class="rv2">$430</span></div>';
+      cap.textContent='In the money — the payout ladder takes over the rail at the final table.'; },11800));
+    // STAGE 5 — champion / complete
+    track(s,setTimeout(()=>{ setPill('TOURNAMENT COMPLETE','#2E6FE0','#2E6FE018'); ring.style.stroke='#2E6FE0'; setBg('#13233f');
+      clearInterval(s._iv); s._iv=null; time.style.display='none'; level.textContent='CHAMPION'; blinds.innerHTML='<span style="color:var(--goldLight)">Dana W. 👑</span>'; nextL.textContent='1st · $2,520 + $300 bounty'; setRing(0);
+      remlbl.textContent='Champion'; rem.textContent='1';
+      railbody.querySelector('.rail-row.top .rn').textContent='Dana W.';
+      cap.textContent='Champion crowned — results and payouts shown on the big screen for the room.'; },15400));
+  }
+
+  playBtn.onclick=()=>setPlaying(!playing);
+  document.getElementById('c-next').onclick=()=>{ if(i<scenes.length-1)go(i+1); else go(0); };
+  document.getElementById('c-prev').onclick=()=>go(i-1);
+  document.addEventListener('keydown',e=>{
+    if(e.code==='Space'){e.preventDefault();setPlaying(!playing);}
+    if(e.code==='ArrowRight'){next();}
+    if(e.code==='ArrowLeft'){prev();}
+    if(e.key==='f'||e.key==='F'){if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen();}
+  });
+
+  go(0);
+})();
+</script>
+</body>
+</html>
